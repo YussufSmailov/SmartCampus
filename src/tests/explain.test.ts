@@ -107,3 +107,36 @@ describe("Prompt and trust boundary", () => {
     expect(JSON.stringify(ROOMS)).toBe(before);
   });
 });
+
+// Practice 11 Task 07: regression tests for the two confirmed review findings.
+describe("Review fix 1 - paraphrased contradictions and invented facts are rejected (E-AC2)", () => {
+  const un = decide("B-204", 610, 670);
+  const av = decide("E-220", 700, 760);
+  it("R1a unavailable decision: 'you can book' / 'it's free' are rejected", () => {
+    for (const t of ["Good news: you can book B-204 Seminar Room now.", "It's free from 10:10 to 11:10.", "The room is open for you."])
+      expect(validateExplainOutput({ explanation: t }, un)).toMatchObject({ ok: false });
+  });
+  it("R1b available decision: 'is taken' / 'cannot use' are rejected", () => {
+    for (const t of ["E-220 Project Studio is taken.", "Sorry, you cannot use E-220 Project Studio."])
+      expect(validateExplainOutput({ explanation: t }, av)).toMatchObject({ ok: false });
+  });
+  it("R1c invented times in other formats are rejected (3 pm)", () => {
+    expect(validateExplainOutput({ explanation: "E-220 Project Studio is available after 3 pm." }, av)).toMatchObject({ ok: false });
+  });
+  it("R1d a correct explanation mentioning 'not blocked' is accepted (no false positive)", () => {
+    expect(validateExplainOutput({ explanation: "E-220 Project Studio is available because it is not blocked at that time." }, av)).toMatchObject({ ok: true });
+  });
+});
+
+describe("Review fix 2 - invalid-time (AC1) decisions are explained, not rejected", () => {
+  for (const [s, e] of [[Number.NaN, 720], [-5, 720], [660, 1500]]) {
+    it(`R2 start ${s} end ${e} -> AC1 explanation`, async () => {
+      const out = await explainAvailability(decide("B-204", s, e), fast);
+      expect(out.kind).toBe("model");
+      if (out.kind === "model") expect(out.explanation).toMatch(/is not available.*rule AC1/);
+    });
+  }
+  it("R2b invalid times are still rejected when the decision is not AC1 (malformed input)", async () => {
+    expect(await explainAvailability({ ...decide("B-204", 610, 670), start: Number.NaN }, fast)).toMatchObject({ kind: "rejected" });
+  });
+});
