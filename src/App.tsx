@@ -8,6 +8,8 @@ import { FilterPanel } from "./components/FilterPanel";
 import { RoomList } from "./components/RoomList";
 import { TimeField } from "./components/TimeField";
 import { ResultBanner } from "./components/ResultBanner";
+import { ExplainPanel } from "./components/ExplainPanel";
+import { toExplainInput } from "./domain/explain";
 
 // UI presentation / state wiring only. All rules live in src/domain.
 export default function App() {
@@ -87,7 +89,14 @@ export default function App() {
             </button>
             <div className="mt-4">
               {result && selectedRoom ? (
-                <ResultBanner result={result} roomName={selectedRoom.name} />
+                <>
+                  <ResultBanner result={result} roomName={selectedRoom.name} />
+                  {/* Practice 11: optional explanation. Remounts (clears) whenever the decision or room changes. */}
+                  <ExplainPanel
+                    key={`${selectedRoom.id}|${start}|${end}|${result.available}`}
+                    input={toExplainInput(result, selectedRoom.name, parseMinutes(start), parseMinutes(end))}
+                  />
+                </>
               ) : (
                 <p className="text-sm text-slate-500">
                   {selectedRoom ? "Choose a time and press “Check availability”." : "Select a room to check availability."}
