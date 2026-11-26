@@ -14,7 +14,7 @@ describe("Explain availability UI", () => {
   it("U04 explanation for an Unavailable result keeps the banner unchanged", async () => {
     render(<App />);
     setTime(/^Start/, "610");
-    setTime(/^End/, "670");
+    setTime(/^Duration/, "60");
     check();
     const banner = screen.getByTestId("result");
     const before = banner.textContent;

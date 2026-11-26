@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import type { Equipment } from "./data/rooms";
 import { DEFAULT_END, DEFAULT_START, NOW, ROOMS } from "./data/rooms";
-import { checkAvailability } from "./domain/availability";
+import { checkRoom, toRuleId } from "./domain/contract";
 import { filterRooms } from "./domain/filterRooms";
 import { minutesToHHMM, parseMinutes } from "./domain/time";
 import { FilterPanel } from "./components/FilterPanel";
@@ -17,7 +17,7 @@ export default function App() {
   const [equipment, setEquipment] = useState<Equipment[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(ROOMS[0].id);
   const [start, setStart] = useState(String(DEFAULT_START));
-  const [end, setEnd] = useState(String(DEFAULT_END));
+  const [duration, setDuration] = useState(String(DEFAULT_END - DEFAULT_START));
   const [checked, setChecked] = useState(false);
 
   const attendeesNum = parseMinutes(attendees);
@@ -32,10 +32,18 @@ export default function App() {
   const selectedRoom = visibleRooms.find((r) => r.id === selectedId) ?? visibleRooms[0] ?? null;
 
   // F5: the result is derived from the CURRENT selected room, so switching rooms refreshes it.
+  // Practice 12: the UI sends the common contract (start, duration, blocked flag, bookings) and only displays the output.
+  const startMin = parseMinutes(start);
+  const durationMin = parseMinutes(duration);
   const result =
     checked && selectedRoom
-      ? checkAvailability({ start: parseMinutes(start), end: parseMinutes(end), now: NOW }, selectedRoom)
+      ? checkRoom({ start: startMin, duration: durationMin, blocked: selectedRoom.blocked, bookings: selectedRoom.bookings, now: NOW, roomName: selectedRoom.name })
       : null;
+  const ruleId = result ? toRuleId(result.reasonCode) : "OK";
+  const requested =
+    Number.isNaN(startMin) || Number.isNaN(durationMin)
+      ? "incomplete input"
+      : `${minutesToHHMM(startMin)} for ${durationMin} min`;
 
   const toggleEquipment = (item: Equipment) =>
     setEquipment((prev) => (prev.includes(item) ? prev.filter((e) => e !== item) : [...prev, item]));
@@ -77,7 +85,7 @@ export default function App() {
             </p>
             <div className="grid gap-3 sm:grid-cols-2">
               <TimeField id="start" label="Start" value={start} onChange={onTimeChange(setStart)} />
-              <TimeField id="end" label="End" value={end} onChange={onTimeChange(setEnd)} />
+              <TimeField id="duration" label="Duration" kind="duration" value={duration} onChange={onTimeChange(setDuration)} />
             </div>
             <button
               type="button"
@@ -90,11 +98,16 @@ export default function App() {
             <div className="mt-4">
               {result && selectedRoom ? (
                 <>
-                  <ResultBanner result={result} roomName={selectedRoom.name} />
+                  <ResultBanner result={result} roomName={selectedRoom.name} requested={requested} />
                   {/* Practice 11: optional explanation. Remounts (clears) whenever the decision or room changes. */}
                   <ExplainPanel
-                    key={`${selectedRoom.id}|${start}|${end}|${result.available}`}
-                    input={toExplainInput(result, selectedRoom.name, parseMinutes(start), parseMinutes(end))}
+                    key={`${selectedRoom.id}|${start}|${duration}|${result.reasonCode}`}
+                    input={toExplainInput(
+                      ruleId === "OK" ? { available: true, reason: result.message } : { available: false, ruleId, reason: result.message },
+                      selectedRoom.name,
+                      startMin,
+                      startMin + durationMin,
+                    )}
                   />
                 </>
               ) : (

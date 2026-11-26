@@ -21,7 +21,7 @@ describe("UI integration", () => {
     const result = screen.getByTestId("result");
     expect(within(result).getByText("Unavailable")).toBeTruthy();
     expect(result.textContent).toContain("A-101 Lecture Hall");
-    expect(result.textContent).toContain("Rule AC4");
+    expect(result.textContent).toContain("Reason code: OVERLAP");
   });
 
   it("U02 filters hide rooms and show a clear empty state (F1, F2, F4)", () => {
@@ -38,11 +38,30 @@ describe("UI integration", () => {
     expect(screen.getByRole("button", { name: "Check availability" })).toHaveProperty("disabled", true);
   });
 
-  it("U03 a 121-minute request shows Unavailable with rule AC2 (AC2, AC6)", () => {
+  it("U03 a 121-minute request shows a validation error with reason INVALID_DURATION (AC2, AC6)", () => {
     render(<App />);
     setTime(/^Start/, "700");
-    setTime(/^End/, "821");
+    setTime(/^Duration/, "121");
     fireEvent.click(screen.getByRole("button", { name: "Check availability" }));
-    expect(screen.getByTestId("result").textContent).toMatch(/Unavailable.*120 minutes.*Rule AC2/);
+    expect(screen.getByTestId("result").textContent).toMatch(/Invalid input.*at most 120 minutes.*Reason code: INVALID_DURATION/);
+  });
+
+  it("U08 Practice 12 T1-T7 through the UI: status, reason code and message", () => {
+    render(<App />);
+    const run = (start: string, duration: string, room: RegExp) => {
+      fireEvent.click(roomButton(room));
+      setTime(/^Start/, start);
+      setTime(/^Duration/, duration);
+      fireEvent.click(screen.getByRole("button", { name: "Check availability" }));
+      return screen.getByTestId("result").textContent ?? "";
+    };
+    expect(run("720", "60", /B-204/)).toMatch(/^Available.*Reason code: OK/); // T1
+    expect(run("630", "60", /B-204/)).toMatch(/^Unavailable.*10:00–11:00.*Reason code: OVERLAP/); // T2
+    expect(run("720", "60", /C-310/)).toMatch(/^Unavailable.*blocked.*Reason code: ROOM_BLOCKED/); // T3
+    expect(run("720", "0", /B-204/)).toMatch(/^Invalid input.*greater than 0.*Reason code: INVALID_DURATION/); // T4
+    expect(run("720", "121", /B-204/)).toMatch(/^Invalid input.*at most 120.*Reason code: INVALID_DURATION/); // T5
+    expect(run("480", "60", /B-204/)).toMatch(/^Invalid input.*in the future.*Reason code: PAST_START/); // T6
+    expect(run("660", "60", /B-204/)).toMatch(/^Available.*Reason code: OK/); // T7
+    expect(screen.getByRole("radio", { name: /B-204/ }).textContent).toContain("Bookings today: 10:00–11:00"); // T8
   });
 });
