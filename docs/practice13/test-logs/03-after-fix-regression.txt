@@ -1,0 +1,18 @@
+$ npx vitest run src/tests/durationFeedback.test.ts   # AFTER fix
+
+ RUN  v2.1.9 /Users/yussufsmailov/Documents/Practice12_code
+
+ ✓ src/tests/durationFeedback.test.ts > Issue #2 - duration boundaries 0 / 120 / 121 (AC2, AC6) > D1 duration 0 is rejected with its own 'greater than 0' message
+ ✓ src/tests/durationFeedback.test.ts > Issue #2 - duration boundaries 0 / 120 / 121 (AC2, AC6) > D2 duration 120 (the maximum) is accepted
+ ✓ src/tests/durationFeedback.test.ts > Issue #2 - duration boundaries 0 / 120 / 121 (AC2, AC6) > D3 regression: duration 121 is rejected with a clear message naming the value, the limit and the fix
+ ✓ src/tests/durationFeedback.test.ts > Issue #2 - duration boundaries 0 / 120 / 121 (AC2, AC6) > D4 the over-limit message uses the entered value (e.g. 300)
+ ✓ src/tests/durationFeedback.test.ts > Issue #2 - booking rules unchanged (AC3, AC4, AC5) > D5 overlap with 10:00-11:00 is still Unavailable
+ ✓ src/tests/durationFeedback.test.ts > Issue #2 - booking rules unchanged (AC3, AC4, AC5) > D6 blocked room is still Unavailable
+ ✓ src/tests/durationFeedback.test.ts > Issue #2 - booking rules unchanged (AC3, AC4, AC5) > D7 adjacent intervals (touching 10:00 and 11:00) are still Available
+ ✓ src/tests/durationFeedback.test.ts > Issue #2 - booking rules unchanged (AC3, AC4, AC5) > D8 existing bookings are unchanged after all checks
+
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+   Start at  15:57:14
+   Duration  249ms (transform 21ms, setup 0ms, collect 20ms, tests 2ms, environment 0ms, prepare 43ms)
+
