@@ -33,8 +33,14 @@ export function validateContractInput({ start, duration, now }: Pick<ContractInp
     return fail("INVALID_INPUT", "Start time must be a whole number of minutes from 0 to 1439 (00:00–23:59).");
   }
   if (!Number.isInteger(duration)) return fail("INVALID_INPUT", "Duration must be a whole number of minutes.");
-  if (duration <= 0 || duration > MAX_DURATION) {
-    return fail("INVALID_DURATION", `Duration must be greater than 0 and at most ${MAX_DURATION} minutes.`);
+  if (duration <= 0) return fail("INVALID_DURATION", "Duration must be greater than 0 minutes.");
+  if (duration > MAX_DURATION) {
+    // Issue #1: say what was entered, what the limit is and how to fix it (AC2, AC6).
+    // Keep it ONE sentence: Explain availability appends it and allows at most 2 sentences (AI-review AI-1).
+    return fail(
+      "INVALID_DURATION",
+      `Duration is too long: ${duration} minutes is more than the ${MAX_DURATION}-minute maximum, so choose a duration from 1 to ${MAX_DURATION} minutes.`,
+    );
   }
   if (start <= now) return fail("PAST_START", `Start time must be in the future (after ${minutesToHHMM(now)}).`);
   if (start + duration > 1440) return fail("INVALID_INPUT", "The booking must end by 24:00 on the same day.");

@@ -43,7 +43,9 @@ describe("UI integration", () => {
     setTime(/^Start/, "700");
     setTime(/^Duration/, "121");
     fireEvent.click(screen.getByRole("button", { name: "Check availability" }));
-    expect(screen.getByTestId("result").textContent).toMatch(/Invalid input.*at most 120 minutes.*Reason code: INVALID_DURATION/);
+    expect(screen.getByTestId("result").textContent).toMatch(
+      /Invalid input.*too long: 121 minutes is more than the 120-minute maximum, so choose a duration from 1 to 120 minutes.*Reason code: INVALID_DURATION/,
+    );
   });
 
   it("U08 Practice 12 T1-T7 through the UI: status, reason code and message", () => {
@@ -59,7 +61,7 @@ describe("UI integration", () => {
     expect(run("630", "60", /B-204/)).toMatch(/^Unavailable.*10:00–11:00.*Reason code: OVERLAP/); // T2
     expect(run("720", "60", /C-310/)).toMatch(/^Unavailable.*blocked.*Reason code: ROOM_BLOCKED/); // T3
     expect(run("720", "0", /B-204/)).toMatch(/^Invalid input.*greater than 0.*Reason code: INVALID_DURATION/); // T4
-    expect(run("720", "121", /B-204/)).toMatch(/^Invalid input.*at most 120.*Reason code: INVALID_DURATION/); // T5
+    expect(run("720", "121", /B-204/)).toMatch(/^Invalid input.*121 minutes is more than the 120-minute maximum.*Reason code: INVALID_DURATION/); // T5
     expect(run("480", "60", /B-204/)).toMatch(/^Invalid input.*in the future.*Reason code: PAST_START/); // T6
     expect(run("660", "60", /B-204/)).toMatch(/^Available.*Reason code: OK/); // T7
     expect(screen.getByRole("radio", { name: /B-204/ }).textContent).toContain("Bookings today: 10:00–11:00"); // T8

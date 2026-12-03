@@ -1,0 +1,44 @@
+$ npm test && npm run lint && npm run build   # AFTER review fixes (AI-1, AI-2, AI-3), 2026-12-03 16:08
+
+> app@0.0.0 test
+> vitest run
+
+
+ RUN  v2.1.9 <repo>
+
+ ✓ src/tests/filterRooms.test.ts (9 tests) 3ms
+ ✓ src/tests/time.test.ts (3 tests) 4ms
+ ✓ src/tests/availability.test.ts (14 tests) 3ms
+ ✓ src/tests/contract.test.ts (13 tests) 4ms
+ ✓ src/tests/durationFeedback.test.ts (10 tests) 7ms
+ ✓ src/tests/explain.test.ts (24 tests) 99ms
+ ✓ src/tests/App.test.tsx (4 tests) 175ms
+ ✓ src/tests/ExplainPanel.test.tsx (4 tests) 1357ms
+   ✓ Explain availability UI > U04 explanation for an Unavailable result keeps the banner unchanged 463ms
+   ✓ Explain availability UI > U05 simulated API failure shows the rule-based fallback; decision unchanged 430ms
+   ✓ Explain availability UI > U07 changing the room clears an old explanation 437ms
+
+ Test Files  8 passed (8)
+      Tests  81 passed (81)
+   Start at  16:08:11
+   Duration  2.06s (transform 224ms, setup 0ms, collect 554ms, tests 1.65s, environment 595ms, prepare 459ms)
+
+
+> app@0.0.0 lint
+> eslint .
+
+lint exit=0
+
+> app@0.0.0 build
+> tsc -b && vite build
+
+vite v5.4.21 building for production...
+transforming...
+✓ 43 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.46 kB │ gzip:  0.30 kB
+dist/assets/index-DZP0qBFP.css   11.74 kB │ gzip:  2.94 kB
+dist/assets/index-Baqd5Os4.js   161.43 kB │ gzip: 52.16 kB
+✓ built in 385ms
+build exit=0
