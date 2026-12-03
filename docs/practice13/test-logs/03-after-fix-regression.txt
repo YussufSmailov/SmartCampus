@@ -1,6 +1,6 @@
 $ npx vitest run src/tests/durationFeedback.test.ts   # AFTER fix
 
- RUN  v2.1.9 /Users/yussufsmailov/Documents/Practice12_code
+ RUN  v2.1.9 <repo>
 
  ✓ src/tests/durationFeedback.test.ts > Issue #2 - duration boundaries 0 / 120 / 121 (AC2, AC6) > D1 duration 0 is rejected with its own 'greater than 0' message
  ✓ src/tests/durationFeedback.test.ts > Issue #2 - duration boundaries 0 / 120 / 121 (AC2, AC6) > D2 duration 120 (the maximum) is accepted

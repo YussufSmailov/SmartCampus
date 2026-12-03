@@ -36,9 +36,10 @@ export function validateContractInput({ start, duration, now }: Pick<ContractInp
   if (duration <= 0) return fail("INVALID_DURATION", "Duration must be greater than 0 minutes.");
   if (duration > MAX_DURATION) {
     // Issue #1: say what was entered, what the limit is and how to fix it (AC2, AC6).
+    // Keep it ONE sentence: Explain availability appends it and allows at most 2 sentences (AI-review AI-1).
     return fail(
       "INVALID_DURATION",
-      `Duration is too long: ${duration} minutes is more than the ${MAX_DURATION}-minute maximum. Choose a duration from 1 to ${MAX_DURATION} minutes.`,
+      `Duration is too long: ${duration} minutes is more than the ${MAX_DURATION}-minute maximum, so choose a duration from 1 to ${MAX_DURATION} minutes.`,
     );
   }
   if (start <= now) return fail("PAST_START", `Start time must be in the future (after ${minutesToHHMM(now)}).`);

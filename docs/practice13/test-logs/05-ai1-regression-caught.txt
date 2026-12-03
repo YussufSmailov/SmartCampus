@@ -1,0 +1,49 @@
+$ npx vitest run src/tests/durationFeedback.test.ts   # new D9 test against the PREVIOUS commit 081e138 (two-sentence message)
+
+ RUN  v2.1.9 <repo>
+
+ ❯ src/tests/durationFeedback.test.ts (10 tests | 2 failed) 8ms
+   × Issue #2 - duration boundaries 0 / 120 / 121 (AC2, AC6) > D3 regression: duration 121 is rejected with a clear message naming the value, the limit and the fix 3ms
+     → expected 'Duration is too long: 121 minutes is …' to be 'Duration is too long: 121 minutes is …' // Object.is equality
+   × AI-review AI-1 / AI-2 - Explain availability still works for INVALID_DURATION > D9 duration 121: the mock explanation passes output validation (no fallback) 2ms
+     → expected 'fallback' to be 'model' // Object.is equality
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/tests/durationFeedback.test.ts > Issue #2 - duration boundaries 0 / 120 / 121 (AC2, AC6) > D3 regression: duration 121 is rejected with a clear message naming the value, the limit and the fix
+AssertionError: expected 'Duration is too long: 121 minutes is …' to be 'Duration is too long: 121 minutes is …' // Object.is equality
+
+Expected: "Duration is too long: 121 minutes is more than the 120-minute maximum, so choose a duration from 1 to 120 minutes."
+Received: "Duration is too long: 121 minutes is more than the 120-minute maximum. Choose a duration from 1 to 120 minutes."
+
+ ❯ src/tests/durationFeedback.test.ts:33:25
+     31|     const out = checkRoom(input(720, 121));
+     32|     expect(out).toMatchObject({ available: false, reasonCode: "INVALID…
+     33|     expect(out.message).toBe(
+       |                         ^
+     34|       "Duration is too long: 121 minutes is more than the 120-minute m…
+     35|     );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/tests/durationFeedback.test.ts > AI-review AI-1 / AI-2 - Explain availability still works for INVALID_DURATION > D9 duration 121: the mock explanation passes output validation (no fallback)
+AssertionError: expected 'fallback' to be 'model' // Object.is equality
+
+Expected: "model"
+Received: "fallback"
+
+ ❯ src/tests/durationFeedback.test.ts:73:27
+     71|       const explainInput = toExplainInput({ available: false, ruleId: …
+     72|       const result = await explainAvailability(explainInput, createMoc…
+     73|       expect(result.kind).toBe("model");
+       |                           ^
+     74|     });
+     75|   }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 8 passed (10)
+   Start at  16:08:11
+   Duration  394ms (transform 30ms, setup 0ms, collect 30ms, tests 8ms, environment 0ms, prepare 40ms)
+

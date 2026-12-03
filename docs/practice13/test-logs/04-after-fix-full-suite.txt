@@ -4,7 +4,7 @@ $ npm test && npm run lint && npm run build   # AFTER fix, branch fix/duration-f
 > vitest run
 
 
- RUN  v2.1.9 /Users/yussufsmailov/Documents/Practice12_code
+ RUN  v2.1.9 <repo>
 
  ✓ src/tests/time.test.ts (3 tests) 1ms
  ✓ src/tests/contract.test.ts (13 tests) 3ms

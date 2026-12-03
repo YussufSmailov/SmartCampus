@@ -3,6 +3,8 @@
 import { describe, it, expect } from "vitest";
 import { checkRoom, type ContractInput } from "../domain/contract";
 import { MAX_DURATION, NOW, ROOMS } from "../data/rooms";
+import { explainAvailability, toExplainInput } from "../domain/explain";
+import { createMockAdapter } from "../domain/mockExplainAdapter";
 
 const b204 = ROOMS.find((r) => r.id === "B-204")!;
 const input = (start: number, duration: number, blocked = false): ContractInput => ({
@@ -29,7 +31,7 @@ describe("Issue #2 - duration boundaries 0 / 120 / 121 (AC2, AC6)", () => {
     const out = checkRoom(input(720, 121));
     expect(out).toMatchObject({ available: false, reasonCode: "INVALID_DURATION" });
     expect(out.message).toBe(
-      "Duration is too long: 121 minutes is more than the 120-minute maximum. Choose a duration from 1 to 120 minutes.",
+      "Duration is too long: 121 minutes is more than the 120-minute maximum, so choose a duration from 1 to 120 minutes.",
     );
   });
 
@@ -60,4 +62,15 @@ describe("Issue #2 - booking rules unchanged (AC3, AC4, AC5)", () => {
     expect(JSON.stringify(ROOMS)).toBe(before);
     expect(b204.bookings).toEqual([[600, 660]]);
   });
+});
+
+describe("AI-review AI-1 / AI-2 - Explain availability still works for INVALID_DURATION", () => {
+  for (const duration of [0, 121]) {
+    it(`D9 duration ${duration}: the mock explanation passes output validation (no fallback)`, async () => {
+      const out = checkRoom(input(720, duration));
+      const explainInput = toExplainInput({ available: false, ruleId: "AC2", reason: out.message }, b204.name, 720, 720 + duration);
+      const result = await explainAvailability(explainInput, createMockAdapter("normal", 0));
+      expect(result.kind).toBe("model");
+    });
+  }
 });

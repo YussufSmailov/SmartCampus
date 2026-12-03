@@ -44,7 +44,7 @@ describe("UI integration", () => {
     setTime(/^Duration/, "121");
     fireEvent.click(screen.getByRole("button", { name: "Check availability" }));
     expect(screen.getByTestId("result").textContent).toMatch(
-      /Invalid input.*too long: 121 minutes is more than the 120-minute maximum.*from 1 to 120 minutes.*Reason code: INVALID_DURATION/,
+      /Invalid input.*too long: 121 minutes is more than the 120-minute maximum, so choose a duration from 1 to 120 minutes.*Reason code: INVALID_DURATION/,
     );
   });
 
